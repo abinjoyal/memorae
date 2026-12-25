@@ -1,12 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:memorae/app/router/route_names.dart';
-import 'package:memorae/core/theme/app_colors.dart';
-import 'package:memorae/core/theme/app_text_styles.dart';
+import 'package:memorae/features/documents/presentation/screens/add_document_screen.dart';
+import 'package:memorae/features/documents/presentation/screens/document_details_screen.dart';
+import 'package:memorae/features/documents/presentation/screens/edit_document_screen.dart';
 import 'package:memorae/features/folders/presentation/screens/create_folder_screen.dart';
 import 'package:memorae/features/folders/presentation/screens/folder_details_screen.dart';
 import 'package:memorae/features/folders/presentation/screens/folders_screen.dart';
 import 'package:memorae/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:memorae/features/reminders/presentation/screens/reminders_screen.dart';
+import 'package:memorae/features/settings/presentation/screens/about_screen.dart';
+import 'package:memorae/features/settings/presentation/screens/settings_screen.dart';
+import 'package:memorae/features/settings/presentation/screens/storage_backup_screen.dart';
 import 'package:memorae/features/splash/presentation/screens/splash_screen.dart';
 
 /// Creates the application [GoRouter] configuration.
@@ -43,44 +47,55 @@ GoRouter createAppRouter() {
         },
       ),
       GoRoute(
+        path: RouteNames.addDocument,
+        name: RouteNames.addDocumentName,
+        builder: (context, state) {
+          final folderId = state.pathParameters['folderId'] ?? '';
+          final mode = AddDocumentMode.fromQuery(
+            state.uri.queryParameters['mode'],
+          );
+          return AddDocumentScreen(
+            folderId: folderId,
+            initialMode: mode,
+          );
+        },
+      ),
+      GoRoute(
+        path: RouteNames.documentDetails,
+        name: RouteNames.documentDetailsName,
+        builder: (context, state) {
+          final documentId = state.pathParameters['documentId'] ?? '';
+          return DocumentDetailsScreen(documentId: documentId);
+        },
+      ),
+      GoRoute(
+        path: RouteNames.editDocument,
+        name: RouteNames.editDocumentName,
+        builder: (context, state) {
+          final documentId = state.pathParameters['documentId'] ?? '';
+          return EditDocumentScreen(documentId: documentId);
+        },
+      ),
+      GoRoute(
         path: RouteNames.reminders,
         name: RouteNames.remindersName,
-        builder: (context, state) => const _PlaceholderScreen(
-          title: 'Reminders',
-        ),
+        builder: (context, state) => const RemindersScreen(),
       ),
       GoRoute(
         path: RouteNames.settings,
         name: RouteNames.settingsName,
-        builder: (context, state) => const _PlaceholderScreen(
-          title: 'Settings',
-        ),
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.storageBackup,
+        name: RouteNames.storageBackupName,
+        builder: (context, state) => const StorageBackupScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.about,
+        name: RouteNames.aboutName,
+        builder: (context, state) => const AboutScreen(),
       ),
     ],
   );
-}
-
-/// Temporary placeholder screen until Reminders and Settings features are built.
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.warmIvory,
-      appBar: AppBar(
-        title: Text(title),
-      ),
-      body: Center(
-        child: Text(
-          title,
-          style: AppTextStyles.headingSmall.copyWith(
-            color: AppColors.darkGreen,
-          ),
-        ),
-      ),
-    );
-  }
 }

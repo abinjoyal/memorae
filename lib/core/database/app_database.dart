@@ -3,22 +3,27 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:memorae/core/constants/storage_constants.dart';
+import 'package:memorae/core/database/daos/documents_dao.dart';
+import 'package:memorae/core/database/daos/folders_dao.dart';
+import 'package:memorae/core/database/daos/reminders_dao.dart';
+import 'package:memorae/core/database/tables/documents_table.dart';
+import 'package:memorae/core/database/tables/folders_table.dart';
+import 'package:memorae/core/database/tables/reminders_table.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+part 'app_database.g.dart';
+
 /// Central Drift SQLite database configuration for MEMORAE.
-///
-/// When feature tables and DAOs are added under `tables/` and `daos/`,
-/// annotate this class with `@DriftDatabase(tables: [...], daos: [...])`
-/// and run `dart run build_runner build` to generate `_$AppDatabase`.
-class AppDatabase extends GeneratedDatabase {
+@DriftDatabase(
+  tables: [Folders, Documents, Reminders],
+  daos: [FoldersDao, DocumentsDao, RemindersDao],
+)
+class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
   int get schemaVersion => StorageConstants.databaseVersion;
-
-  @override
-  Iterable<TableInfo<Table, Object?>> get allTables => const [];
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,4 +46,3 @@ LazyDatabase _openConnection() {
     return NativeDatabase.createInBackground(file);
   });
 }
-
