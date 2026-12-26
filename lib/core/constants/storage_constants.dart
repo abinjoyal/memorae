@@ -20,9 +20,22 @@ abstract final class StorageConstants {
     'pdf',
   };
 
+  static const Set<String> supportedOfficeExtensions = {
+    'doc',
+    'docx',
+    'ppt',
+    'pptx',
+    'xls',
+    'xlsx',
+    'txt',
+    'csv',
+    'rtf',
+  };
+
   static final Set<String> supportedDocumentExtensions = {
     ...supportedImageExtensions,
     ...supportedPdfExtensions,
+    ...supportedOfficeExtensions,
   };
 
   // Max file size allowed per imported document (25 MB)
@@ -32,5 +45,6 @@ abstract final class StorageConstants {
   static const String keyOnboardingCompleted = 'onboarding_completed';
   static const String keyBiometricLockEnabled = 'biometric_lock_enabled';
   static const String keyNotificationsEnabled = 'notifications_enabled';
+  static const String keyThemeMode = 'theme_mode';
 }
 

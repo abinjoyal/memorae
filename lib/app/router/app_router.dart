@@ -9,6 +9,7 @@ import 'package:memorae/features/folders/presentation/screens/folders_screen.dar
 import 'package:memorae/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:memorae/features/reminders/presentation/screens/reminders_screen.dart';
 import 'package:memorae/features/settings/presentation/screens/about_screen.dart';
+import 'package:memorae/features/settings/presentation/screens/app_lock_screen.dart';
 import 'package:memorae/features/settings/presentation/screens/settings_screen.dart';
 import 'package:memorae/features/settings/presentation/screens/storage_backup_screen.dart';
 import 'package:memorae/features/splash/presentation/screens/splash_screen.dart';
@@ -27,6 +28,11 @@ GoRouter createAppRouter() {
         path: RouteNames.onboarding,
         name: RouteNames.onboardingName,
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.lock,
+        name: RouteNames.lockName,
+        builder: (context, state) => const AppLockScreen(),
       ),
       GoRoute(
         path: RouteNames.folders,
