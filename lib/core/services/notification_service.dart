@@ -1,4 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 /// Manages local notification initialization, permissions, and reminders.
 class NotificationService {
@@ -13,10 +15,20 @@ class NotificationService {
   static const String _reminderChannelDescription =
       'Notifications for upcoming document expirations.';
 
-  /// Initializes the local notification plugin for Android.
+  static const AndroidNotificationDetails _androidDetails =
+      AndroidNotificationDetails(
+    _reminderChannelId,
+    _reminderChannelName,
+    channelDescription: _reminderChannelDescription,
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  /// Initializes timezone data and the local notification plugin for Android.
   Future<void> initialize() async {
     if (_initialized) return;
 
+    tz.initializeTimeZones();
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
@@ -35,7 +47,7 @@ class NotificationService {
     return granted ?? false;
   }
 
-  /// Displays an immediate notification (useful for testing or instant alerts).
+  /// Displays an immediate notification.
   Future<void> showNotification({
     required int id,
     required String title,
@@ -43,20 +55,35 @@ class NotificationService {
     String? payload,
   }) async {
     await initialize();
-
-    const androidDetails = AndroidNotificationDetails(
-      _reminderChannelId,
-      _reminderChannelName,
-      channelDescription: _reminderChannelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
-    );
-
     await _plugin.show(
       id,
       title,
       body,
-      const NotificationDetails(android: androidDetails),
+      const NotificationDetails(android: _androidDetails),
+      payload: payload,
+    );
+  }
+
+  /// Schedules a local notification at [scheduledDate] if it is in the future.
+  Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+    String? payload,
+  }) async {
+    if (!scheduledDate.isAfter(DateTime.now())) return;
+    await initialize();
+
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      tz.TZDateTime.from(scheduledDate, tz.local),
+      const NotificationDetails(android: _androidDetails),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
       payload: payload,
     );
   }
@@ -77,4 +104,3 @@ class NotificationService {
     return hash & 0x7FFFFFFF;
   }
 }
-
