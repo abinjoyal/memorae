@@ -3,7 +3,6 @@ import 'package:memorae/app/router/route_names.dart';
 import 'package:memorae/features/documents/presentation/screens/add_document_screen.dart';
 import 'package:memorae/features/documents/presentation/screens/document_details_screen.dart';
 import 'package:memorae/features/documents/presentation/screens/edit_document_screen.dart';
-import 'package:memorae/features/folders/presentation/screens/create_folder_screen.dart';
 import 'package:memorae/features/folders/presentation/screens/folder_details_screen.dart';
 import 'package:memorae/features/folders/presentation/screens/folders_screen.dart';
 import 'package:memorae/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -38,11 +37,6 @@ GoRouter createAppRouter() {
         path: RouteNames.folders,
         name: RouteNames.foldersName,
         builder: (context, state) => const FoldersScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.createFolder,
-        name: RouteNames.createFolderName,
-        builder: (context, state) => const CreateFolderScreen(),
       ),
       GoRoute(
         path: RouteNames.folderDetails,

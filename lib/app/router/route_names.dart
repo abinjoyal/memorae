@@ -2,8 +2,8 @@
 abstract final class RouteNames {
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
+  static const String lock = '/lock';
   static const String folders = '/folders';
-  static const String createFolder = '/create-folder';
   static const String folderDetails = '/folder-details/:folderId';
   static const String addDocument = '/add-document/:folderId';
   static const String documentDetails = '/document/:documentId';
@@ -15,8 +15,8 @@ abstract final class RouteNames {
 
   static const String splashName = 'splash';
   static const String onboardingName = 'onboarding';
+  static const String lockName = 'lock';
   static const String foldersName = 'folders';
-  static const String createFolderName = 'createFolder';
   static const String folderDetailsName = 'folderDetails';
   static const String addDocumentName = 'addDocument';
   static const String documentDetailsName = 'documentDetails';
