@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 enum DocumentFileType {
   image,
   pdf,
+  document,
   unknown,
 }
 
@@ -19,7 +20,7 @@ abstract final class FileUtils {
     return ext;
   }
 
-  /// Identifies whether [filePath] is an image, PDF, or unknown type.
+  /// Identifies whether [filePath] is an image, PDF, office document, or unknown.
   static DocumentFileType getFileType(String filePath) {
     final ext = getExtension(filePath);
     if (StorageConstants.supportedImageExtensions.contains(ext)) {
@@ -27,6 +28,9 @@ abstract final class FileUtils {
     }
     if (StorageConstants.supportedPdfExtensions.contains(ext)) {
       return DocumentFileType.pdf;
+    }
+    if (StorageConstants.supportedOfficeExtensions.contains(ext)) {
+      return DocumentFileType.document;
     }
     return DocumentFileType.unknown;
   }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:memorae/core/theme/app_colors.dart';
 import 'package:memorae/core/theme/app_dimensions.dart';
 import 'package:memorae/core/theme/app_text_styles.dart';
 import 'package:memorae/core/widgets/app_button.dart';
@@ -23,6 +22,8 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.screenPadding),
@@ -31,27 +32,29 @@ class EmptyStateWidget extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(AppDimensions.spacingLg),
-              decoration: const BoxDecoration(
-                color: AppColors.sageGreen,
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
                 size: AppDimensions.iconSizeLg,
-                color: AppColors.primaryGreen,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: AppDimensions.spacingLg),
             Text(
               title,
-              style: AppTextStyles.headingSmall,
+              style: AppTextStyles.headingSmall.copyWith(
+                color: colorScheme.onSurface,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppDimensions.spacingSm),
             Text(
               description,
               style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
