@@ -12,6 +12,7 @@ class FolderCard extends ConsumerWidget {
   const FolderCard({
     required this.folder,
     required this.onTap,
+    this.onLongPress,
     this.isListMode = false,
     super.key,
   });
@@ -20,6 +21,7 @@ class FolderCard extends ConsumerWidget {
 
   final Folder folder;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final bool isListMode;
 
   @override
@@ -38,6 +40,7 @@ class FolderCard extends ConsumerWidget {
     if (isListMode) {
       return InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -61,7 +64,7 @@ class FolderCard extends ConsumerWidget {
                       folder.name,
                       style: AppTextStyles.bodyLarge.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.darkGreen,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -89,6 +92,7 @@ class FolderCard extends ConsumerWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -107,7 +111,7 @@ class FolderCard extends ConsumerWidget {
               folder.name,
               style: AppTextStyles.bodyMedium.copyWith(
                 fontWeight: FontWeight.w600,
-                color: AppColors.darkGreen,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
