@@ -21,7 +21,6 @@ class RemindersScreen extends ConsumerWidget {
     final docsAsync = ref.watch(allDocumentsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(title: const Text('Reminders')),
       body: SafeArea(
         child: docsAsync.when(
