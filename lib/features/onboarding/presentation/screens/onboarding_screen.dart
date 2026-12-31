@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:memorae/app/router/route_names.dart';
 import 'package:memorae/core/constants/app_constants.dart';
+import 'package:memorae/core/constants/asset_constants.dart';
 import 'package:memorae/core/theme/app_colors.dart';
 import 'package:memorae/core/theme/app_dimensions.dart';
 import 'package:memorae/features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -24,19 +25,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       title: 'All Documents in One Place',
       description:
           'Store your important documents securely in one convenient place.',
-      illustrationType: OnboardingIllustrationType.documentsVault,
+      imagePath: AssetConstants.onboarding1,
     ),
     OnboardingPageData(
       title: 'Organize Your Documents',
       description:
           'Create custom folders and keep all your documents organized your way.',
-      illustrationType: OnboardingIllustrationType.organizedFolders,
+      imagePath: AssetConstants.onboarding2,
     ),
     OnboardingPageData(
       title: 'Never Miss an Expiry Date',
       description:
           'Get timely reminders before your important documents expire.',
-      illustrationType: OnboardingIllustrationType.expiryReminders,
+      imagePath: AssetConstants.onboarding3,
     ),
   ];
 
