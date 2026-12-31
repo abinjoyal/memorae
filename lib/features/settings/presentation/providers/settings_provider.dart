@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memorae/core/constants/storage_constants.dart';
 import 'package:memorae/core/services/local_auth_service.dart';
@@ -9,23 +10,27 @@ class SettingsState {
   const SettingsState({
     this.notificationsEnabled = false,
     this.biometricLockEnabled = false,
+    this.themeMode = ThemeMode.light,
   });
 
   final bool notificationsEnabled;
   final bool biometricLockEnabled;
+  final ThemeMode themeMode;
 
   SettingsState copyWith({
     bool? notificationsEnabled,
     bool? biometricLockEnabled,
+    ThemeMode? themeMode,
   }) {
     return SettingsState(
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 }
 
-/// Manages persisted settings for notifications and optional biometric lock.
+/// Manages persisted settings for notifications, biometric lock, and theme.
 class SettingsNotifier extends AsyncNotifier<SettingsState> {
   final PermissionService _permissionService = PermissionService();
   final LocalAuthService _localAuthService = LocalAuthService();
@@ -33,12 +38,28 @@ class SettingsNotifier extends AsyncNotifier<SettingsState> {
   @override
   Future<SettingsState> build() async {
     final prefs = await SharedPreferences.getInstance();
+    final savedTheme = prefs.getString(StorageConstants.keyThemeMode);
+    final themeMode = switch (savedTheme) {
+      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
+    };
+
     return SettingsState(
       notificationsEnabled:
           prefs.getBool(StorageConstants.keyNotificationsEnabled) ?? false,
       biometricLockEnabled:
           prefs.getBool(StorageConstants.keyBiometricLockEnabled) ?? false,
+      themeMode: themeMode,
     );
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(StorageConstants.keyThemeMode, mode.name);
+
+    final current = state.valueOrNull ?? const SettingsState();
+    state = AsyncData(current.copyWith(themeMode: mode));
   }
 
   Future<bool> toggleNotifications(bool enable) async {
