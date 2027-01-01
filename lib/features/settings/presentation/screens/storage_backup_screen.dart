@@ -10,7 +10,13 @@ import 'package:memorae/core/widgets/loading_widget.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Screen displaying app-private local storage usage and backup information.
+typedef _StorageUsage = ({
+  int fileCount,
+  int filesBytes,
+  int dbBytes,
+});
+
+/// Screen displaying app-private local storage breakdown and privacy info.
 class StorageBackupScreen extends StatefulWidget {
   const StorageBackupScreen({super.key});
 
@@ -19,7 +25,7 @@ class StorageBackupScreen extends StatefulWidget {
 }
 
 class _StorageBackupScreenState extends State<StorageBackupScreen> {
-  late Future<({int fileCount, int totalBytes})> _usageFuture;
+  late Future<_StorageUsage> _usageFuture;
 
   @override
   void initState() {
@@ -27,33 +33,52 @@ class _StorageBackupScreenState extends State<StorageBackupScreen> {
     _usageFuture = _calculateStorageUsage();
   }
 
-  Future<({int fileCount, int totalBytes})> _calculateStorageUsage() async {
+  void _refresh() {
+    setState(() {
+      _usageFuture = _calculateStorageUsage();
+    });
+  }
+
+  Future<_StorageUsage> _calculateStorageUsage() async {
     final appDir = await getApplicationDocumentsDirectory();
     final docsDir = Directory(
       p.join(appDir.path, StorageConstants.documentsDirectoryName),
     );
-    if (!await docsDir.exists()) {
-      return (fileCount: 0, totalBytes: 0);
-    }
 
     var count = 0;
-    var bytes = 0;
-    await for (final entity in docsDir.list(recursive: true)) {
-      if (entity is File) {
-        count++;
-        bytes += await entity.length();
+    var filesBytes = 0;
+    if (await docsDir.exists()) {
+      await for (final entity in docsDir.list(recursive: true)) {
+        if (entity is File) {
+          count++;
+          filesBytes += await entity.length();
+        }
       }
     }
-    return (fileCount: count, totalBytes: bytes);
+
+    final dbFile = File(p.join(appDir.path, StorageConstants.databaseName));
+    final dbBytes = await dbFile.exists() ? await dbFile.length() : 0;
+
+    return (fileCount: count, filesBytes: filesBytes, dbBytes: dbBytes);
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
-      appBar: AppBar(title: const Text('Storage & Backup')),
+      appBar: AppBar(
+        title: const Text('Storage & Backup'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: _refresh,
+          ),
+        ],
+      ),
       body: SafeArea(
-        child: FutureBuilder<({int fileCount, int totalBytes})>(
+        child: FutureBuilder<_StorageUsage>(
           future: _usageFuture,
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
@@ -61,6 +86,8 @@ class _StorageBackupScreenState extends State<StorageBackupScreen> {
             }
 
             final usage = snapshot.data!;
+            final totalBytes = usage.filesBytes + usage.dbBytes;
+
             return ListView(
               padding: const EdgeInsets.all(AppDimensions.screenPadding),
               children: [
@@ -71,34 +98,36 @@ class _StorageBackupScreenState extends State<StorageBackupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Local Document Storage',
+                          'Local Storage Breakdown',
                           style: AppTextStyles.headingSmall.copyWith(
-                            color: AppColors.darkGreen,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: AppDimensions.spacingMd),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Stored Files',
-                                style: AppTextStyles.bodyMedium),
-                            Text(
-                              '${usage.fileCount}',
-                              style: AppTextStyles.headingSmall,
-                            ),
-                          ],
+                        _MetricRow(
+                          label: 'Stored Files',
+                          value: '${usage.fileCount}',
                         ),
                         const SizedBox(height: AppDimensions.spacingSm),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Space Used',
-                                style: AppTextStyles.bodyMedium),
-                            Text(
-                              FileUtils.formatFileSize(usage.totalBytes),
-                              style: AppTextStyles.headingSmall,
-                            ),
-                          ],
+                        _MetricRow(
+                          label: 'Documents Space',
+                          value: FileUtils.formatFileSize(usage.filesBytes),
+                        ),
+                        const SizedBox(height: AppDimensions.spacingSm),
+                        _MetricRow(
+                          label: 'Database Metadata',
+                          value: FileUtils.formatFileSize(usage.dbBytes),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppDimensions.spacingSm,
+                          ),
+                          child: Divider(),
+                        ),
+                        _MetricRow(
+                          label: 'Total Space Used',
+                          value: FileUtils.formatFileSize(totalBytes),
+                          highlight: true,
                         ),
                       ],
                     ),
@@ -112,16 +141,16 @@ class _StorageBackupScreenState extends State<StorageBackupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Privacy & Backup',
+                          'Offline-First Storage',
                           style: AppTextStyles.headingSmall.copyWith(
-                            color: AppColors.darkGreen,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: AppDimensions.spacingSm),
                         Text(
-                          'All documents and metadata are stored locally in app-private storage on your device. Local archive export and optional cloud backup will be available in a future update.',
+                          'All documents and notes are saved inside MEMORAE’s app-private directory, isolated from public media galleries. Local archive export and optional cloud backup will be added in a future update.',
                           style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -133,6 +162,45 @@ class _StorageBackupScreenState extends State<StorageBackupScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _MetricRow extends StatelessWidget {
+  const _MetricRow({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: highlight
+              ? AppTextStyles.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                )
+              : AppTextStyles.bodyMedium.copyWith(color: colorScheme.onSurface),
+        ),
+        Text(
+          value,
+          style: AppTextStyles.headingSmall.copyWith(
+            fontSize: 16,
+            color: highlight ? AppColors.primaryGreen : colorScheme.onSurface,
+          ),
+        ),
+      ],
     );
   }
 }
